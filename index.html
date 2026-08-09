@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weather App</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="card">
+        <div class="search">    
+            <input type="text" placeholder="Enter city name" spellcheck="false">
+            <button><img src="images/search.png"></button>
+        </div>
+        <div class="error">
+            <p>Invalid city name</p>
+        </div>
+         <div class="weather">
+            <img src="images/rain.png" class="weather-icon" >
+            <h1 class="temperature">22°C</h1>
+            <h2 class="city">New York</h2>
+            <div class="details">
+                <div class="col">
+                    <img src="images/humidity.png">
+                    <div >
+                        <p class="humidity">50%</p>
+                        <p>Humidity</p>
+                    </div>
+                </div>
+                <div class="col">
+                    <img src="images/wind.png">
+                    <div >
+                        <p class="wind">15 km/h</p>
+                        <p>Wind Speed</p>
+                    </div>
+                </div>
+            </div>
+         </div>
+    </div>
+</div>
+<div class="forecast-container">
+
+    <h2>Next 3 Days Weather</h2>
+
+    <div class="forecast">
+
+        <div class="forecast-day">
+            <p class="forecast-date">Day 1</p>
+            <img class="forecast-icon" src="images/clear.png">
+            <h3 class="forecast-temp">--°C</h3>
+            <p class="forecast-condition">--</p>
+        </div>
+
+        <div class="forecast-day">
+            <p class="forecast-date">Day 2</p>
+            <img class="forecast-icon" src="images/clear.png">
+            <h3 class="forecast-temp">--°C</h3>
+            <p class="forecast-condition">--</p>
+        </div>
+
+        <div class="forecast-day">
+            <p class="forecast-date">Day 3</p>
+            <img class="forecast-icon" src="images/clear.png">
+            <h3 class="forecast-temp">--°C</h3>
+            <p class="forecast-condition">--</p>
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+
+const apiKey = "11148cc26407da289c0657a1f3384992";
+
+const apiUrl =
+    "https://api.openweathermap.org/data/2.5/weather?units=metric&q=";
+
+const forecastUrl =
+    "https://api.openweathermap.org/data/2.5/forecast?units=metric&q=";
+
+
+const searchBox = document.querySelector(".search input");
+const searchBtn = document.querySelector(".search button");
+const weatherIcon = document.querySelector(".weather-icon");
+
+
+// Current Weather
+async function checkWeather(city) {
+
+    const response = await fetch(
+        apiUrl + city + `&appid=${apiKey}`
+    );
+
+    if (response.status == 404) {
+
+        document.querySelector(".error").style.display = "block";
+        document.querySelector(".weather").style.display = "none";
+
+        // Hide Next 3 Days
+        document.querySelector(".forecast-container").style.display = "none";
+
+        return;
+
+    } else {
+
+        document.querySelector(".error").style.display = "none";
+
+    }
+
+    const data = await response.json();
+
+    document.querySelector(".city").innerHTML =
+        data.name;
+
+    document.querySelector(".temperature").innerHTML =
+        Math.round(data.main.temp) + "°C";
+
+    document.querySelector(".humidity").innerHTML =
+        data.main.humidity + "%";
+
+    document.querySelector(".wind").innerHTML =
+        data.wind.speed + " km/h";
+
+
+    if (data.weather[0].main == "Clouds") {
+
+        weatherIcon.src = "images/clouds.png";
+
+    } else if (data.weather[0].main == "Clear") {
+
+        weatherIcon.src = "images/clear.png";
+
+    } else if (data.weather[0].main == "Rain") {
+
+        weatherIcon.src = "images/rain.png";
+
+    } else if (data.weather[0].main == "Drizzle") {
+
+        weatherIcon.src = "images/drizzle.png";
+
+    } else if (data.weather[0].main == "Mist") {
+
+        weatherIcon.src = "images/mist.png";
+
+    }
+
+
+    document.querySelector(".weather").style.display = "block";
+}
+
+
+
+// Next 3 Days Weather
+async function getForecast(city) {
+
+    const response = await fetch(
+        forecastUrl + city + `&appid=${apiKey}`
+    );
+
+    const data = await response.json();
+
+    console.log(data);
+
+
+    const forecastDays =
+        document.querySelectorAll(".forecast-day");
+
+
+    let days = {};
+
+
+    data.list.forEach(item => {
+
+        const date = item.dt_txt.split(" ")[0];
+
+        if (!days[date]) {
+
+            days[date] = item;
+
+        }
+
+    });
+
+
+    const dates =
+        Object.keys(days).slice(1, 4);
+
+
+    dates.forEach((date, index) => {
+
+        const item = days[date];
+
+        const temperature =
+            Math.round(item.main.temp);
+
+        const condition =
+            item.weather[0].main;
+
+
+        // Date
+        forecastDays[index]
+            .querySelector(".forecast-date")
+            .innerHTML =
+            new Date(date).toLocaleDateString("en-US", {
+                weekday: "short",
+                month: "short",
+                day: "numeric"
+            });
+
+
+        // Temperature
+        forecastDays[index]
+            .querySelector(".forecast-temp")
+            .innerHTML =
+            temperature + "°C";
+
+
+        // Weather condition
+        forecastDays[index]
+            .querySelector(".forecast-condition")
+            .innerHTML =
+            condition;
+
+
+        // Weather icon
+        const icon =
+            forecastDays[index]
+            .querySelector(".forecast-icon");
+
+
+        if (condition === "Clouds") {
+
+            icon.src = "images/clouds.png";
+
+        } else if (condition === "Clear") {
+
+            icon.src = "images/clear.png";
+
+        } else if (condition === "Rain") {
+
+            icon.src = "images/rain.png";
+
+        } else if (condition === "Drizzle") {
+
+            icon.src = "images/drizzle.png";
+
+        } else if (condition === "Mist") {
+
+            icon.src = "images/mist.png";
+
+        }
+
+    });
+
+
+    // Show Next 3 Days after searching city
+    document.querySelector(".forecast-container").style.display = "block";
+
+}
+
+
+
+// Search Button
+searchBtn.addEventListener("click", () => {
+
+    const city = searchBox.value;
+
+    if (city !== "") {
+
+        checkWeather(city);
+        getForecast(city);
+
+    }
+
+});
+
+
+// Default city
+checkWeather();
+getForecast();
+
+</script>
+</body>
+</html>
+
+
+<!-- https://api.openweathermap.org/data/2.5/weather?q=germany&appid=11148cc26407da289c0657a1f3384992 -->
