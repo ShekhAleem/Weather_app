@@ -1,73 +1,80 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Weather App - Current weather and 3-day forecast">
     <title>Weather App</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
+
     <div class="card">
-        <div class="search">    
+        <div class="search">
             <input type="text" placeholder="Enter city name" spellcheck="false">
-            <button><img src="images/search.png"></button>
+            <button type="button">
+                <img src="images/search.webp" alt="Search">
+            </button>
         </div>
+
         <div class="error">
             <p>Invalid city name</p>
         </div>
-         <div class="weather">
-            <img src="images/rain.png" class="weather-icon" >
-            <h1 class="temperature">22°C</h1>
-            <h2 class="city">New York</h2>
+
+        <div class="weather">
+            <img src="images/clear.webp" class="weather-icon" alt="Weather">
+            <h1 class="temperature">--°C</h1>
+            <h2 class="city">Bidar</h2>
+
             <div class="details">
                 <div class="col">
-                    <img src="images/humidity.png">
-                    <div >
-                        <p class="humidity">50%</p>
+                    <img src="images/humidity.webp" alt="Humidity">
+                    <div>
+                        <p class="humidity">--%</p>
                         <p>Humidity</p>
                     </div>
                 </div>
+
                 <div class="col">
-                    <img src="images/wind.png">
-                    <div >
-                        <p class="wind">15 km/h</p>
+                    <img src="images/wind.webp" alt="Wind">
+                    <div>
+                        <p class="wind">-- km/h</p>
                         <p>Wind Speed</p>
                     </div>
                 </div>
             </div>
-         </div>
-    </div>
-</div>
-<div class="forecast-container">
-
-    <h2>Next 3 Days Weather</h2>
-
-    <div class="forecast">
-
-        <div class="forecast-day">
-            <p class="forecast-date">Day 1</p>
-            <img class="forecast-icon" src="images/clear.png">
-            <h3 class="forecast-temp">--°C</h3>
-            <p class="forecast-condition">--</p>
         </div>
-
-        <div class="forecast-day">
-            <p class="forecast-date">Day 2</p>
-            <img class="forecast-icon" src="images/clear.png">
-            <h3 class="forecast-temp">--°C</h3>
-            <p class="forecast-condition">--</p>
-        </div>
-
-        <div class="forecast-day">
-            <p class="forecast-date">Day 3</p>
-            <img class="forecast-icon" src="images/clear.png">
-            <h3 class="forecast-temp">--°C</h3>
-            <p class="forecast-condition">--</p>
-        </div>
-
     </div>
 
-</div>
+    <div class="forecast-container">
+        <h2>Next 3 Days Weather</h2>
+
+        <div class="forecast">
+
+            <div class="forecast-day">
+                <p class="forecast-date">Day 1</p>
+                <img class="forecast-icon" src="images/clear.webp" alt="Weather">
+                <h3 class="forecast-temp">--°C</h3>
+                <p class="forecast-condition">--</p>
+            </div>
+
+            <div class="forecast-day">
+                <p class="forecast-date">Day 2</p>
+                <img class="forecast-icon" src="images/clear.webp" alt="Weather">
+                <h3 class="forecast-temp">--°C</h3>
+                <p class="forecast-condition">--</p>
+            </div>
+
+            <div class="forecast-day">
+                <p class="forecast-date">Day 3</p>
+                <img class="forecast-icon" src="images/clear.webp" alt="Weather">
+                <h3 class="forecast-temp">--°C</h3>
+                <p class="forecast-condition">--</p>
+            </div>
+
+        </div>
+    </div>
 
 <script>
 
@@ -84,205 +91,208 @@ const searchBox = document.querySelector(".search input");
 const searchBtn = document.querySelector(".search button");
 const weatherIcon = document.querySelector(".weather-icon");
 
+const weatherContainer = document.querySelector(".weather");
+const errorContainer = document.querySelector(".error");
+const forecastContainer = document.querySelector(".forecast-container");
+
+
+// Weather Icon Function
+function getWeatherIcon(condition) {
+
+    const icons = {
+        Clouds: "clouds.webp",
+        Clear: "clear.webp",
+        Rain: "rain.webp",
+        Drizzle: "drizzle.webp",
+        Mist: "mist.webp",
+        Smoke: "mist.webp",
+        Haze: "mist.webp",
+        Dust: "mist.webp",
+        Fog: "mist.webp",
+        Sand: "mist.webp",
+        Ash: "mist.webp",
+        Squall: "rain.webp",
+        Tornado: "wind.webp",
+        Snow: "snow.webp"
+    };
+
+    return "images/" + (icons[condition] || "clear.webp");
+}
+
 
 // Current Weather
 async function checkWeather(city) {
 
-    const response = await fetch(
-        apiUrl + city + `&appid=${apiKey}`
-    );
+    try {
 
-    if (response.status == 404) {
+        const response = await fetch(
+            apiUrl + encodeURIComponent(city) + `&appid=${apiKey}`
+        );
 
-        document.querySelector(".error").style.display = "block";
-        document.querySelector(".weather").style.display = "none";
+        if (!response.ok) {
+            throw new Error("City not found");
+        }
 
-        // Hide Next 3 Days
-        document.querySelector(".forecast-container").style.display = "none";
+        const data = await response.json();
 
-        return;
+        document.querySelector(".city").innerHTML = data.name;
 
-    } else {
+        document.querySelector(".temperature").innerHTML =
+            Math.round(data.main.temp) + "°C";
 
-        document.querySelector(".error").style.display = "none";
+        document.querySelector(".humidity").innerHTML =
+            data.main.humidity + "%";
 
-    }
+        document.querySelector(".wind").innerHTML =
+            data.wind.speed + " km/h";
 
-    const data = await response.json();
+        weatherIcon.src = getWeatherIcon(data.weather[0].main);
 
-    document.querySelector(".city").innerHTML =
-        data.name;
+        weatherContainer.style.display = "block";
+        errorContainer.style.display = "none";
 
-    document.querySelector(".temperature").innerHTML =
-        Math.round(data.main.temp) + "°C";
+        return true;
 
-    document.querySelector(".humidity").innerHTML =
-        data.main.humidity + "%";
+    } catch (error) {
 
-    document.querySelector(".wind").innerHTML =
-        data.wind.speed + " km/h";
+        errorContainer.style.display = "block";
+        weatherContainer.style.display = "none";
+        forecastContainer.style.display = "none";
 
-
-    if (data.weather[0].main == "Clouds") {
-
-        weatherIcon.src = "images/clouds.png";
-
-    } else if (data.weather[0].main == "Clear") {
-
-        weatherIcon.src = "images/clear.png";
-
-    } else if (data.weather[0].main == "Rain") {
-
-        weatherIcon.src = "images/rain.png";
-
-    } else if (data.weather[0].main == "Drizzle") {
-
-        weatherIcon.src = "images/drizzle.png";
-
-    } else if (data.weather[0].main == "Mist") {
-
-        weatherIcon.src = "images/mist.png";
+        return false;
 
     }
 
-
-    document.querySelector(".weather").style.display = "block";
 }
-
 
 
 // Next 3 Days Weather
 async function getForecast(city) {
 
-    const response = await fetch(
-        forecastUrl + city + `&appid=${apiKey}`
-    );
+    try {
 
-    const data = await response.json();
+        const response = await fetch(
+            forecastUrl + encodeURIComponent(city) + `&appid=${apiKey}`
+        );
 
-    console.log(data);
-
-
-    const forecastDays =
-        document.querySelectorAll(".forecast-day");
-
-
-    let days = {};
-
-
-    data.list.forEach(item => {
-
-        const date = item.dt_txt.split(" ")[0];
-
-        if (!days[date]) {
-
-            days[date] = item;
-
+        if (!response.ok) {
+            throw new Error("Forecast not available");
         }
 
-    });
+        const data = await response.json();
 
+        const forecastDays =
+            document.querySelectorAll(".forecast-day");
 
-    const dates =
-        Object.keys(days).slice(1, 4);
+        let days = {};
 
+        data.list.forEach(item => {
 
-    dates.forEach((date, index) => {
+            const date = item.dt_txt.split(" ")[0];
 
-        const item = days[date];
+            if (!days[date]) {
+                days[date] = item;
+            }
 
-        const temperature =
-            Math.round(item.main.temp);
+        });
 
-        const condition =
-            item.weather[0].main;
+        const dates = Object.keys(days).slice(1, 4);
 
+        dates.forEach((date, index) => {
 
-        // Date
-        forecastDays[index]
-            .querySelector(".forecast-date")
-            .innerHTML =
-            new Date(date).toLocaleDateString("en-US", {
-                weekday: "short",
-                month: "short",
-                day: "numeric"
-            });
+            const item = days[date];
 
+            const temperature = Math.round(item.main.temp);
+            const condition = item.weather[0].main;
 
-        // Temperature
-        forecastDays[index]
-            .querySelector(".forecast-temp")
-            .innerHTML =
-            temperature + "°C";
-
-
-        // Weather condition
-        forecastDays[index]
-            .querySelector(".forecast-condition")
-            .innerHTML =
-            condition;
-
-
-        // Weather icon
-        const icon =
+            // Date
             forecastDays[index]
-            .querySelector(".forecast-icon");
+                .querySelector(".forecast-date")
+                .innerHTML =
+                new Date(date + "T12:00:00").toLocaleDateString("en-US", {
+                    weekday: "short",
+                    month: "short",
+                    day: "numeric"
+                });
 
+            // Temperature
+            forecastDays[index]
+                .querySelector(".forecast-temp")
+                .innerHTML = temperature + "°C";
 
-        if (condition === "Clouds") {
+            // Weather condition
+            forecastDays[index]
+                .querySelector(".forecast-condition")
+                .innerHTML = condition;
 
-            icon.src = "images/clouds.png";
+            // Weather icon
+            const icon = forecastDays[index]
+                .querySelector(".forecast-icon");
 
-        } else if (condition === "Clear") {
+            icon.src = getWeatherIcon(condition);
 
-            icon.src = "images/clear.png";
+        });
 
-        } else if (condition === "Rain") {
+        forecastContainer.style.display = "block";
 
-            icon.src = "images/rain.png";
+    } catch (error) {
 
-        } else if (condition === "Drizzle") {
+        console.error("Forecast Error:", error);
+        forecastContainer.style.display = "none";
 
-            icon.src = "images/drizzle.png";
-
-        } else if (condition === "Mist") {
-
-            icon.src = "images/mist.png";
-
-        }
-
-    });
-
-
-    // Show Next 3 Days after searching city
-    document.querySelector(".forecast-container").style.display = "block";
+    }
 
 }
 
 
+// Search Weather
+async function searchWeather() {
+
+    const city = searchBox.value.trim();
+
+    if (city === "") {
+        return;
+    }
+
+    const success = await checkWeather(city);
+
+    if (success) {
+        await getForecast(city);
+    }
+
+}
+
 
 // Search Button
-searchBtn.addEventListener("click", () => {
+searchBtn.addEventListener("click", searchWeather);
 
-    const city = searchBox.value;
 
-    if (city !== "") {
+// Enter Key Search
+searchBox.addEventListener("keydown", function(event) {
 
-        checkWeather(city);
-        getForecast(city);
-
+    if (event.key === "Enter") {
+        searchWeather();
     }
 
 });
 
 
-// Default city
-checkWeather();
-getForecast();
+// Default City
+async function loadDefaultWeather() {
+
+    const city = "Bidar";
+
+    const success = await checkWeather(city);
+
+    if (success) {
+        await getForecast(city);
+    }
+
+}
+
+loadDefaultWeather();
 
 </script>
+
 </body>
 </html>
-
-
-<!-- https://api.openweathermap.org/data/2.5/weather?q=germany&appid=11148cc26407da289c0657a1f3384992 -->
